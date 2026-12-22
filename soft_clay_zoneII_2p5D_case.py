@@ -171,9 +171,9 @@ model.set_standard_fixities()
 stage_1.set_analysis_properties(
     analysis_type="initial_stress",
     element_type="mixed",
-    no_of_elements=4000,
-    mesh_adaptivity="yes",
-    adaptivity_iterations=3,
+    # License limit: maximum 1,000 elements (coarse mesh).
+    no_of_elements=1000,
+    mesh_adaptivity="no",
     initial_stresses="automatic",
     initial_stress_type="elastoplastic",
 )
@@ -181,9 +181,9 @@ stage_1.set_analysis_properties(
 stage_2.set_analysis_properties(
     analysis_type="deformation",
     element_type="mixed",
-    no_of_elements=6000,
-    mesh_adaptivity="yes",
-    adaptivity_iterations=3,
+    # License limit: maximum 1,000 elements (coarse mesh).
+    no_of_elements=1000,
+    mesh_adaptivity="no",
     from_stage=stage_1,
     initial_stresses="automatic",
     reset_displacements="no",
