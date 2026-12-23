@@ -2,7 +2,7 @@
 from OptumGX import *
 
 gx = GX()
-project = gx.create_project(name='horseshe_tunnel')
+project = gx.create_project(name='initial_soft_clay_stage.gxx')
 
 model = project.get_model('Model A')
 model.delete()
@@ -992,3 +992,18 @@ model.delete()
 
 model = project.get_model('Model A')
 model.name = 'Excavation'
+
+model = project.get_model('intial stresses')
+model.set_run_flag('none')
+
+model = project.get_model('Excavation')
+model.set_run_flag('none')
+
+model = project.get_model('intial stresses')
+model.set_run_flag('run')
+
+model = project.get_model('Excavation')
+model.set_run_flag('run')
+
+model = project.get_model('intial stresses')
+project.run_analysis()
