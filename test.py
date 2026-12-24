@@ -35,21 +35,24 @@ soil_material = project.MohrCoulomb(
     drainage='drained_undrained',
 )
 
-# The paper's lining is a General Plate, not a RigidPlate. The converted
-# project contains it as "Concrete lining (G2)". A new GX project normally
-# contains the standard "General plate" material, so use it as a fallback.
+# The paper's lining is a General Plate. The material must be created or
+# edited in the GX GUI with these Table 2 values before running this script:
+#   normal stiffness = 9.5e6 kN/m
+#   bending stiffness = 7.1e4 kN m^2/m
+#   yield force = 5.0e3 kN/m
+#   yield moment = 8.0e2 kN m/m
+#   weight = 0.11772 kN/m^2
+#
+# GX does not expose the XML names EAx, EIx, Npx, Mpx, and Weight as writable
+# Python properties. Therefore this script retrieves the verified material;
+# it does not replace it with RigidPlate or silently change its properties.
 try:
     lining_material = project.get_material('Concrete lining (G2)')
-except Exception:
-    lining_material = project.get_material('General plate')
-
-# Table 2 of the paper, in GX SI units. These are the relevant 2D plate
-# properties: EA, EI, yield force, yield moment, and weight.
-lining_material.EAx = 9.5e6       # kN/m
-lining_material.EIx = 7.1e4       # kN m^2/m
-lining_material.Npx = 5.0e3       # kN/m
-lining_material.Mpx = 8.0e2       # kN m/m
-lining_material.Weight = 0.11772  # kN/m^2 (12 kg/m/m)
+except Exception as exc:
+    raise RuntimeError(
+        "Create a General Plate material named 'Concrete lining (G2)' in GX "
+        "with the paper's Table 2 properties, then run this script again."
+    ) from exc
 
 
 def select_upper_horseshoe_arc(model):
