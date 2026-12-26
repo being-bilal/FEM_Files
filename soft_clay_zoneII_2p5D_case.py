@@ -3,34 +3,32 @@ from OptumGX import *
 import math
 
 
-# ---------------------------------------------------------
-# GX PROJECT
-# ---------------------------------------------------------
+# =========================================================
+# PROJECT
+# =========================================================
 
 gx = GX()
 
 project = gx.create_project(
-    name='soft_clay_TBM_10m_2p5D_zoneII'
+    name='initial_soft_clay_stage2'
 )
 
-
-# Delete default model
+# Delete the default model
 model = project.get_model('Model A')
 model.delete()
 
 
-# ---------------------------------------------------------
+# =========================================================
 # MATERIALS
-# ---------------------------------------------------------
+# =========================================================
 
 soil_material = project.MohrCoulomb(
     name='Soft Clay - Paper',
     color=rgb(185, 137, 129)
 )
 
-# Insert the exact soft-clay properties from your conference paper
-# in the MohrCoulomb definition above if they are not already
-# included by your generated GX material.
+# Insert the exact soft-clay properties from the conference paper
+# in the definition above if they are not already included.
 
 lining_material = project.GeneralPlate(
     name='Concrete lining (G2)',
@@ -43,16 +41,16 @@ lining_material = project.GeneralPlate(
 )
 
 
-# ---------------------------------------------------------
+# =========================================================
 # MODEL 1: INITIAL STRESSES
-# ---------------------------------------------------------
+# =========================================================
 
 model = project.create_model(
-    name='Initial stresses',
+    name='intial stresses',
     model_type='plane_strain'
 )
 
-# Soil domain: 90 m wide and 60 m deep
+# Soil domain
 model.add_line([90.0, 0.0], [0.0, 0.0])
 model.add_line([0.0, 0.0], [0.0, 60.0])
 model.add_line([0.0, 60.0], [90.0, 60.0])
@@ -71,7 +69,7 @@ model.set_support(shapes=shapes, type='normal')
 shapes = model.select([90.0, 30.0], types='edge')
 model.set_support(shapes=shapes, type='normal')
 
-# Analysis settings
+# Initial stress settings
 model.design_approach = 'Unity'
 model.effective_stress_type = 'terzaghi'
 model.element_type = 'mixed'
@@ -82,12 +80,12 @@ model.no_of_elements = 1000
 model.zoom_all()
 
 
-# ---------------------------------------------------------
-# MODEL 2: HORSESHOE TUNNEL EXCAVATION
-# ---------------------------------------------------------
+# =========================================================
+# MODEL 2: EXISTING HORSESHOE TUNNEL EXCAVATION
+# =========================================================
 
 model = project.create_model(
-    name='Horseshoe excavation',
+    name='Excavation',
     model_type='plane_strain'
 )
 
@@ -95,11 +93,11 @@ model = project.create_model(
 model.add_circle([30.0, 30.0], 3.0, 36)
 model.add_line([27.0, 30.0], [33.0, 30.0])
 
-# Remove horseshoe soil face
+# Remove the horseshoe soil face
 shapes = model.select([27.194282, 29.15798], types='face')
 model.delete_shapes(shapes)
 
-# Remove the horizontal springline-to-springline line
+# Remove the temporary springline-to-springline line
 shapes = model.select([30.0, 30.0], types='edge')
 model.delete_shapes(shapes)
 
@@ -109,7 +107,7 @@ model.add_line([90.0, 0.0], [0.0, 0.0])
 model.add_line([0.0, 0.0], [0.0, 60.0])
 model.add_line([0.0, 60.0], [90.0, 60.0])
 
-# Assign soil
+# Assign soft clay
 shapes = model.select([9.0, 30.0], types='face')
 model.set_solid(shapes, soil_material)
 
@@ -158,7 +156,7 @@ model.set_support(shapes=shapes, type='normal')
 shapes = model.select([90.0, 30.0], types='edge')
 model.set_support(shapes=shapes, type='normal')
 
-# Mesh refinement around horseshoe liner
+# Mesh refinement around horseshoe
 for point in [
     [27.0, 28.5],
     [33.0, 28.5],
@@ -170,7 +168,7 @@ for point in [
         mesh_size=0.7
     )
 
-# Analysis settings
+# Deformation settings
 model.reset_displacements = False
 model.time_scope = 'long_term'
 model.design_approach = 'Unity'
@@ -185,16 +183,19 @@ model.mesh_adaptivity = False
 model.zoom_all()
 
 
-# ---------------------------------------------------------
+# =========================================================
 # MODEL 3: 10 m TBM, 2.5D SPACING, ZONE II
-# ---------------------------------------------------------
+# =========================================================
 
 model = project.create_model(
     name='TBM 10m 2p5D Zone II',
     model_type='plane_strain'
 )
 
+# ---------------------------------------------------------
 # Soil domain
+# ---------------------------------------------------------
+
 model.add_line([90.0, 0.0], [0.0, 0.0])
 model.add_line([0.0, 0.0], [0.0, 60.0])
 model.add_line([0.0, 60.0], [90.0, 60.0])
@@ -205,7 +206,7 @@ model.set_solid(shapes, soil_material)
 
 
 # ---------------------------------------------------------
-# EXISTING HORSESHOE TUNNEL
+# Existing horseshoe tunnel
 # ---------------------------------------------------------
 
 model.add_circle([30.0, 30.0], 3.0, 36)
@@ -224,7 +225,7 @@ model.add_line([27.0, 30.0], [27.0, 27.0])
 model.add_line([33.0, 27.0], [33.0, 30.0])
 model.add_line([27.0, 27.0], [33.0, 27.0])
 
-# Horseshoe side and invert lining
+# Horseshoe side and invert liner
 for point in [
     [27.0, 28.5],
     [33.0, 28.5],
@@ -234,7 +235,7 @@ for point in [
     plate = model.set_plate(shapes, lining_material)
     plate.interface_plus.material = 'Soft Clay - Paper'
 
-# Curved horseshoe arch lining
+# Curved horseshoe arch liner
 horseshoe_arc_points = []
 
 for i in range(18):
@@ -251,27 +252,27 @@ plate.interface_plus.material = 'Soft Clay - Paper'
 
 
 # ---------------------------------------------------------
-# NEW TBM TUNNEL
-# D = 10 m
-# Radius = 5 m
-# Centre-to-centre spacing = 2.5D = 25 m
-# Existing tunnel centre = (30, 30)
-# New TBM centre = (55, 30)
+# New TBM tunnel
 # ---------------------------------------------------------
 
 tbm_diameter = 10.0
 tbm_radius = tbm_diameter / 2.0
-tbm_spacing = 2.5 * tbm_diameter
-tbm_center_x = 30.0 + tbm_spacing
+
+# Existing horseshoe centre = 30 m
+# 2.5D spacing = 2.5 x 10 = 25 m
+# TBM centre = 30 + 25 = 55 m
+
+tbm_center_x = 55.0
 tbm_center_y = 30.0
 
-# TBM circle and temporary diameter line
+# Add TBM circle
 model.add_circle(
     [tbm_center_x, tbm_center_y],
     tbm_radius,
     36
 )
 
+# Temporary diameter line
 model.add_line(
     [tbm_center_x - tbm_radius, tbm_center_y],
     [tbm_center_x + tbm_radius, tbm_center_y]
@@ -291,7 +292,7 @@ shapes = model.select(
 )
 model.delete_shapes(shapes)
 
-# TBM lining around the complete circumference
+# TBM liner around the complete circumference
 tbm_edge_points = []
 
 for i in range(36):
@@ -307,7 +308,10 @@ plate = model.set_plate(shapes, lining_material)
 plate.interface_plus.material = 'Soft Clay - Paper'
 
 
+# ---------------------------------------------------------
 # Boundary conditions
+# ---------------------------------------------------------
+
 shapes = model.select([45.0, 0.0], types='edge')
 model.set_support(shapes=shapes, type='full')
 
@@ -318,7 +322,10 @@ shapes = model.select([90.0, 30.0], types='edge')
 model.set_support(shapes=shapes, type='normal')
 
 
-# Mesh refinement around horseshoe
+# ---------------------------------------------------------
+# Mesh settings
+# ---------------------------------------------------------
+
 for point in [
     [27.0, 28.5],
     [33.0, 28.5],
@@ -330,7 +337,6 @@ for point in [
         mesh_size=0.7
     )
 
-# Mesh refinement around TBM
 for point in tbm_edge_points:
     shapes = model.select(point, types='edge')
     model.set_mesh_size(
@@ -339,7 +345,10 @@ for point in tbm_edge_points:
     )
 
 
-# Analysis settings
+# ---------------------------------------------------------
+# Deformation settings
+# ---------------------------------------------------------
+
 model.reset_displacements = False
 model.time_scope = 'long_term'
 model.design_approach = 'Unity'
@@ -351,24 +360,34 @@ model.mesh_option = 'coarse'
 model.no_of_elements = 1000
 model.mesh_adaptivity = False
 
-# Zone II equivalent-static seismic loading
-# Provisional value: Zone II Z = 0.10.
-# Replace with the approved pseudo-static kh if required.
+
+# ---------------------------------------------------------
+# Zone II equivalent-static loading
+# ---------------------------------------------------------
+
+# IS 1893:2016 Zone II factor
+Z_ZONE_II = 0.10
+
+# This is an explicit pseudo-static modelling assumption.
+# Replace this with the approved kh value from your professor/
+# geotechnical design method if it differs from Z.
+KH_ZONE_II = 0.10
+
 model.seismic_accelerations = True
-model.seismic_accelerations_kx = 0.10
+model.seismic_accelerations_kx = KH_ZONE_II
 model.seismic_accelerations_ky = 0.0
 
 model.zoom_all()
 
 
-# ---------------------------------------------------------
+# =========================================================
 # RUN ALL THREE MODELS
-# ---------------------------------------------------------
+# =========================================================
 
-model = project.get_model('Initial stresses')
+model = project.get_model('intial stresses')
 model.set_run_flag('run')
 
-model = project.get_model('Horseshoe excavation')
+model = project.get_model('Excavation')
 model.set_run_flag('run')
 
 model = project.get_model('TBM 10m 2p5D Zone II')
@@ -377,7 +396,10 @@ model.set_run_flag('run')
 project.run_analysis()
 
 
-# Save project
+# =========================================================
+# SAVE PROJECT
+# =========================================================
+
 gx.save_project(
-    file_path='soft_clay_TBM_10m_2p5D_zoneII.gxx'
+    file_path='initial_soft_clay_TBM_10m_2p5D_zoneII.gxx'
 )
