@@ -146,6 +146,7 @@ shapes = model.select([
 	[51.651978, 26.44655],
 	[50.248611, 31.122747]
 	], types='face')
+
 model.delete_shapes(shapes)
 
 shapes = model.select([45.0, 0.0], types='edge')
@@ -215,6 +216,7 @@ shapes = model.select([
 	[27.113249, 30.773502],
 	[27.022788, 30.260472]
 	], types='edge')
+
 material = project.get_material('Concrete lining (G2)')
 plate = model.set_plate(shapes, material)
 
@@ -240,6 +242,7 @@ shapes = model.select([
 	[27.113249, 30.773502],
 	[27.022788, 30.260472]
 	], types='edge')
+
 material = project.get_material('Concrete lining (G2)')
 plate = model.set_plate(shapes, material)
 
@@ -332,4 +335,8 @@ model = project.get_model('TBM 10m 2.5D Zone2')
 model.set_run_flag('run')
 
 model = project.get_model('Excavation')
+project.run_analysis()
+
+model = project.get_model('TBM 10m 2.5D Zone2')
+model.from_model = 'TBM 10m 2.5D'
 project.run_analysis()
